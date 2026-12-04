@@ -1,49 +1,24 @@
-const { resolve } = require("node:path");
+import eslintReact from "@eslint-react/eslint-plugin";
+import globals from "globals";
+import tseslint from "typescript-eslint";
+import base from "./base.js";
 
-const project = resolve(process.cwd(), "tsconfig.json");
-
-/*
- * This is a custom ESLint configuration for use a library
- * that utilizes React.
+/**
+ * Shared ESLint flat config for React apps and libraries.
  *
- * This config extends the Vercel Engineering Style Guide.
- * For more information, see https://github.com/vercel/style-guide
- *
+ * @type {import("eslint").Linter.Config[]}
  */
-
-module.exports = {
-  extends: [
-    "@vercel/style-guide/eslint/browser",
-    "@vercel/style-guide/eslint/typescript",
-    "@vercel/style-guide/eslint/react",
-  ].map(require.resolve),
-  parserOptions: {
-    project,
+export default tseslint.config(
+  ...base,
+  {
+    files: ["**/*.{js,jsx,ts,tsx}"],
+    ...eslintReact.configs["recommended-typescript"],
   },
-  globals: {
-    JSX: true,
+  {
+    languageOptions: { globals: { ...globals.browser } },
   },
-  settings: {
-    "import/resolver": {
-      typescript: {
-        project,
-      },
-      node: {
-        extensions: [".mjs", ".js", ".jsx", ".ts", ".tsx"],
-      },
-    },
+  {
+    files: ["**/*.config.{js,mjs,ts}"],
+    languageOptions: { globals: { ...globals.node } },
   },
-  ignorePatterns: ["node_modules/", "dist/", ".eslintrc.js", "**/*.css"],
-  // add rules configurations here
-  rules: {
-    "import/no-default-export": "off",
-  },
-  overrides: [
-    {
-      files: ["*.config.js"],
-      env: {
-        node: true,
-      },
-    },
-  ],
-};
+);
