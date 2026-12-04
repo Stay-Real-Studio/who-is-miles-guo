@@ -43,5 +43,8 @@ module.exports = {
   // add rules configurations here
   rules: {
     "import/no-default-export": "off",
+    // eslint-plugin-import cannot resolve CSS through package.json "exports";
+    // the build (next build) still verifies this import exists.
+    "import/no-unresolved": ["error", { ignore: ["^@repo/ui/styles\\.css$"] }],
   },
 };
